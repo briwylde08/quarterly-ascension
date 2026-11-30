@@ -2,6 +2,7 @@
   "name": "quarterly-ascension",
   "version": "0.1.0",
   "description": "10 AI middle-managers compete for VP using Stellar testnet payments via MPP",
+  "license": "Apache-2.0",
   "type": "module",
   "scripts": {
     "typecheck": "tsc --noEmit",

@@ -144,10 +144,10 @@ Earlier variants (a 25-minute in-room live show run at the SDF retreat in May 20
 
 ## ⚠️ Disclaimer
 
-Quarterly Ascension is an experimental demonstration that runs on **Stellar Testnet only**. DLBR is a testnet asset with no monetary value, and nothing in the game involves real funds, prizes, or rewards of real value. The software is provided "as is", without warranty of any kind; see the LICENSE file. It has not been audited and is not intended for mainnet or production use.
+Quarterly Ascension is an experimental demonstration that runs on **Stellar Testnet only**. DLBR is a testnet asset with no monetary value, and nothing in the game involves real funds, prizes, or rewards of real value. The software is provided "as is", without warranty of any kind; see the LICENSE and NOTICE files. It has not been audited and is not intended for mainnet or production use.
 
 ---
 
 ## 📄 License
 
-[MIT](./LICENSE) — see the LICENSE file. Built at the [Stellar Development Foundation](https://stellar.org).
+[Apache-2.0](./LICENSE) © 2026 Stellar Development Foundation. See [`LICENSE`](./LICENSE) for the terms and [`NOTICE`](./NOTICE) for the copyright and testnet-only notice.
