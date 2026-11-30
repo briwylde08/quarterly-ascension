@@ -270,6 +270,58 @@ export class GameOrchestrator {
       }
     }
 
+    // Debug-only: make one tiny model call through the AI Gateway and report
+    // what came back, so the gateway + token + billing setup can be checked
+    // without starting a game. Admin-gated. Returns the gateway's error
+    // status and message on failure; never returns headers or the token.
+    // Optional body: { endpoint?: "compat" | "openai", model?: string } to
+    // try the provider-native endpoint or another model name.
+    if (path === "/test-llm" && request.method === "POST") {
+      let body: { endpoint?: string; model?: string } = {};
+      try {
+        body = await request.json();
+      } catch {
+        // empty body is fine — use the defaults
+      }
+      const endpoint = body.endpoint === "openai" ? "openai" : "compat";
+      const baseUrl =
+        endpoint === "openai"
+          ? this.env.OPENAI_BASE_URL.replace(/\/compat\/?$/, "/openai")
+          : this.env.OPENAI_BASE_URL;
+      const model = body.model ?? "openai/gpt-5.5";
+      const openai = makeOpenAI({
+        openaiBaseUrl: baseUrl,
+        openaiApiKey: this.env.OPENAI_API_KEY,
+        cfAigToken: this.env.CF_AIG_TOKEN,
+        unifiedBilling: this.env.AIG_UNIFIED_BILLING === "true",
+      });
+      const info = {
+        endpoint,
+        model,
+        unifiedBilling: this.env.AIG_UNIFIED_BILLING === "true",
+        hasGatewayToken: Boolean(this.env.CF_AIG_TOKEN),
+      };
+      try {
+        const resp = await openai.chat.completions.create({
+          model,
+          max_completion_tokens: 200,
+          messages: [{ role: "user", content: "Reply with the single word: ok" }],
+        });
+        return Response.json({
+          ok: true,
+          ...info,
+          reply: resp.choices[0]?.message?.content ?? null,
+          servedModel: resp.model,
+        });
+      } catch (err) {
+        const e = err as { status?: number; message?: string; code?: string | null; error?: unknown };
+        return Response.json(
+          { ok: false, ...info, status: e.status ?? null, code: e.code ?? null, message: e.message ?? String(err), detail: e.error ?? null },
+          { status: 502 }
+        );
+      }
+    }
+
     if (path === "/halt" && request.method === "POST") {
       const current = await db.getGameStatus();
       if (current !== "running") {
