@@ -13,7 +13,7 @@ import { processTick, type TickDeps } from "./tick.js";
 import { createRandomEventsState, type RandomEventsState } from "./random-events.js";
 import type { Agent, GameEvent, TickerEntry } from "./types.js";
 import type { LlmDeps, GossipMoment } from "./llm.js";
-import { generateGossip } from "./llm.js";
+import { generateGossip, makeOpenAI } from "./llm.js";
 import { getPersona } from "./personas.js";
 import { sendEmail, claimConfirmationEmail, progressSummaryEmail, finaleEmail } from "./email.js";
 
@@ -270,6 +270,104 @@ export class GameOrchestrator {
       }
     }
 
+    // Debug-only: make one tiny model call through the AI Gateway and report
+    // what came back, so the gateway + token + billing setup can be checked
+    // without starting a game. Admin-gated. Returns the gateway's error
+    // status and message on failure; never returns headers or the token.
+    // Optional body: { endpoint?: "compat" | "openai", model?: string } to
+    // try the provider-native endpoint or another model name.
+    if (path === "/test-llm" && request.method === "POST") {
+      let body: { endpoint?: string; model?: string } = {};
+      try {
+        body = await request.json();
+      } catch {
+        // empty body is fine — use the defaults
+      }
+      const endpoint = body.endpoint === "openai" ? "openai" : "compat";
+      const baseUrl =
+        endpoint === "openai"
+          ? this.env.OPENAI_BASE_URL.replace(/\/compat\/?$/, "/openai")
+          : this.env.OPENAI_BASE_URL;
+      const model = body.model ?? "openai/gpt-5.5";
+      const openai = makeOpenAI({
+        openaiBaseUrl: baseUrl,
+        openaiApiKey: this.env.OPENAI_API_KEY,
+        cfAigToken: undefined,
+        unifiedBilling: this.env.AIG_UNIFIED_BILLING === "true",
+      });
+      // Describe the stored gateway token without revealing it: its shape
+      // (catches a pasted URL, ID or "Bearer " prefix) and whether Cloudflare
+      // itself accepts it as an API token for the gateway's account.
+      const stored = this.env.CF_AIG_TOKEN ?? "";
+      // If the secret was saved as a whole command or header line (for
+      // example the "curl ... Authorization: Bearer <token>" test snippet
+      // Cloudflare shows next to a new token), find the token inside it so
+      // this check can still test everything downstream. The game itself
+      // never does this: it sends the secret exactly as stored.
+      const embedded = stored.match(/Bearer\s+([^\s"'\\]+)/i)?.[1] ?? null;
+      const tok = embedded && embedded !== stored.trim() ? embedded : stored;
+      const gatewayAccountId = this.env.OPENAI_BASE_URL.match(/\/v1\/([0-9a-f]{32})\//)?.[1] ?? null;
+      const verify = async (url: string): Promise<string> => {
+        try {
+          const r = await fetch(url, { headers: { Authorization: `Bearer ${tok.trim()}` } });
+          const j = (await r.json()) as { success?: boolean; result?: { status?: string }; errors?: { message?: string }[] };
+          return j.success ? `valid (${j.result?.status ?? "?"})` : `rejected: ${j.errors?.[0]?.message ?? r.status}`;
+        } catch (err) {
+          return `check failed: ${String(err)}`;
+        }
+      };
+      const info = {
+        endpoint,
+        model,
+        unifiedBilling: this.env.AIG_UNIFIED_BILLING === "true",
+        hasGatewayToken: Boolean(this.env.CF_AIG_TOKEN),
+        gatewayAccountId,
+        tokenShape: {
+          length: stored.length,
+          looksLikeUrl: /^https?:/i.test(stored.trim()),
+          startsWithCurl: /^curl\b/i.test(stored.trim()),
+          hasBearerPrefix: /^bearer\s/i.test(stored.trim()),
+          hasWhitespace: /\s/.test(stored),
+          looksLikeId: /^[0-9a-f]{32}$/i.test(stored.trim()),
+          parts: stored.trim().split(/\s+/).length,
+        },
+        // True when the check had to dig the token out of a longer pasted
+        // string. The secret then needs re-saving as the token alone.
+        usedEmbeddedToken: tok !== stored,
+        embeddedTokenLength: tok !== stored ? tok.length : null,
+        tokenCheck: tok
+          ? {
+              asAccountToken: gatewayAccountId
+                ? await verify(`https://api.cloudflare.com/client/v4/accounts/${gatewayAccountId}/tokens/verify`)
+                : "no account id in OPENAI_BASE_URL",
+              asUserToken: await verify("https://api.cloudflare.com/client/v4/user/tokens/verify"),
+            }
+          : null,
+      };
+      try {
+        const resp = await openai.chat.completions.create(
+          {
+            model,
+            max_completion_tokens: 200,
+            messages: [{ role: "user", content: "Reply with the single word: ok" }],
+          },
+          tok ? { headers: { "cf-aig-authorization": `Bearer ${tok.trim()}` } } : undefined,
+        );
+        return Response.json({
+          ok: true,
+          ...info,
+          reply: resp.choices[0]?.message?.content ?? null,
+          servedModel: resp.model,
+        });
+      } catch (err) {
+        const e = err as { status?: number; message?: string; code?: string | null; error?: unknown };
+        return Response.json(
+          { ok: false, ...info, status: e.status ?? null, code: e.code ?? null, message: e.message ?? String(err), detail: e.error ?? null },
+          { status: 502 }
+        );
+      }
+    }
+
     if (path === "/halt" && request.method === "POST") {
       const current = await db.getGameStatus();
       if (current !== "running") {
@@ -434,13 +532,11 @@ export class GameOrchestrator {
       const judgePrompt = buildJudgePrompt(
         coaches.map((c) => ({ ...c, coachName: labelFor.get(c.coachName)! }))
       );
-      const { OpenAI } = await import("openai");
-      const openai = new OpenAI({
-        apiKey: this.env.OPENAI_API_KEY,
-        baseURL: this.env.OPENAI_BASE_URL,
-        defaultHeaders: this.env.CF_AIG_TOKEN
-          ? { "cf-aig-authorization": `Bearer ${this.env.CF_AIG_TOKEN}` }
-          : undefined,
+      const openai = makeOpenAI({
+        openaiBaseUrl: this.env.OPENAI_BASE_URL,
+        openaiApiKey: this.env.OPENAI_API_KEY,
+        cfAigToken: this.env.CF_AIG_TOKEN,
+        unifiedBilling: this.env.AIG_UNIFIED_BILLING === "true",
       });
 
       try {
@@ -1588,6 +1684,7 @@ export class GameOrchestrator {
         openaiBaseUrl: this.env.OPENAI_BASE_URL,
         openaiApiKey: this.env.OPENAI_API_KEY,
         cfAigToken: this.env.CF_AIG_TOKEN,
+        unifiedBilling: this.env.AIG_UNIFIED_BILLING === "true",
       };
 
       const deps: TickDeps = {
@@ -1729,6 +1826,7 @@ export class GameOrchestrator {
       openaiBaseUrl: this.env.OPENAI_BASE_URL,
       openaiApiKey: this.env.OPENAI_API_KEY,
       cfAigToken: this.env.CF_AIG_TOKEN,
+      unifiedBilling: this.env.AIG_UNIFIED_BILLING === "true",
     };
 
     const gossip = await generateGossip(llm, moments, currentTick);
