@@ -292,21 +292,67 @@ export class GameOrchestrator {
       const openai = makeOpenAI({
         openaiBaseUrl: baseUrl,
         openaiApiKey: this.env.OPENAI_API_KEY,
-        cfAigToken: this.env.CF_AIG_TOKEN,
+        cfAigToken: undefined,
         unifiedBilling: this.env.AIG_UNIFIED_BILLING === "true",
       });
+      // Describe the stored gateway token without revealing it: its shape
+      // (catches a pasted URL, ID or "Bearer " prefix) and whether Cloudflare
+      // itself accepts it as an API token for the gateway's account.
+      const stored = this.env.CF_AIG_TOKEN ?? "";
+      // If the secret was saved as a whole command or header line (for
+      // example the "curl ... Authorization: Bearer <token>" test snippet
+      // Cloudflare shows next to a new token), find the token inside it so
+      // this check can still test everything downstream. The game itself
+      // never does this: it sends the secret exactly as stored.
+      const embedded = stored.match(/Bearer\s+([^\s"'\\]+)/i)?.[1] ?? null;
+      const tok = embedded && embedded !== stored.trim() ? embedded : stored;
+      const gatewayAccountId = this.env.OPENAI_BASE_URL.match(/\/v1\/([0-9a-f]{32})\//)?.[1] ?? null;
+      const verify = async (url: string): Promise<string> => {
+        try {
+          const r = await fetch(url, { headers: { Authorization: `Bearer ${tok.trim()}` } });
+          const j = (await r.json()) as { success?: boolean; result?: { status?: string }; errors?: { message?: string }[] };
+          return j.success ? `valid (${j.result?.status ?? "?"})` : `rejected: ${j.errors?.[0]?.message ?? r.status}`;
+        } catch (err) {
+          return `check failed: ${String(err)}`;
+        }
+      };
       const info = {
         endpoint,
         model,
         unifiedBilling: this.env.AIG_UNIFIED_BILLING === "true",
         hasGatewayToken: Boolean(this.env.CF_AIG_TOKEN),
+        gatewayAccountId,
+        tokenShape: {
+          length: stored.length,
+          looksLikeUrl: /^https?:/i.test(stored.trim()),
+          startsWithCurl: /^curl\b/i.test(stored.trim()),
+          hasBearerPrefix: /^bearer\s/i.test(stored.trim()),
+          hasWhitespace: /\s/.test(stored),
+          looksLikeId: /^[0-9a-f]{32}$/i.test(stored.trim()),
+          parts: stored.trim().split(/\s+/).length,
+        },
+        // True when the check had to dig the token out of a longer pasted
+        // string. The secret then needs re-saving as the token alone.
+        usedEmbeddedToken: tok !== stored,
+        embeddedTokenLength: tok !== stored ? tok.length : null,
+        tokenCheck: tok
+          ? {
+              asAccountToken: gatewayAccountId
+                ? await verify(`https://api.cloudflare.com/client/v4/accounts/${gatewayAccountId}/tokens/verify`)
+                : "no account id in OPENAI_BASE_URL",
+              asUserToken: await verify("https://api.cloudflare.com/client/v4/user/tokens/verify"),
+            }
+          : null,
       };
       try {
-        const resp = await openai.chat.completions.create({
-          model,
-          max_completion_tokens: 200,
-          messages: [{ role: "user", content: "Reply with the single word: ok" }],
-        });
+        const resp = await openai.chat.completions.create(
+          {
+            model,
+            max_completion_tokens: 200,
+            messages: [{ role: "user", content: "Reply with the single word: ok" }],
+          },
+          tok ? { headers: { "cf-aig-authorization": `Bearer ${tok.trim()}` } } : undefined,
+        );
         return Response.json({
           ok: true,
           ...info,
