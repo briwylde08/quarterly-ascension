@@ -348,7 +348,7 @@ export async function processTick(deps: TickDeps, activeAgentIds?: string[]): Pr
       tick,
       timestamp: new Date(),
       type: "random_event",
-      description: `💰 ${flavor} (${paidCount}/${refreshedAgents.length} delivered.)`,
+      description: `🎁 ${flavor} (${paidCount}/${refreshedAgents.length} delivered.)`,
     });
   }
 
