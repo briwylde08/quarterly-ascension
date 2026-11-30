@@ -22,6 +22,7 @@ It's a corporate-absurdist satire with sabotage, alliances, and HR complaints. H
 │  • directives.html       │                        └─────────┬──────────────┘
 │  • handbook.html         │                                  │
 │  • awards.html           │                                  │
+│  • terms.html, privacy   │                                  │
 └──────────────────────────┘                                  │
                                                               │ MPP / HTTP 402
                                                               ▼
@@ -61,7 +62,7 @@ Each AI manager has its own Stellar account and signs **real testnet payments** 
 
 ### 🎙 Persona-driven LLM with human-in-the-loop coaching
 
-10 fixed personas with traits (aggression / greed / caution / loyalty), backstories, and quirks drive action selection via `gpt-5-mini`. Human coaches submit free-text directives (≤ 280 chars) that get injected into the LLM prompt as standing guidance. After each action, an alignment classifier (also LLM-based) self-rates whether the agent **followed** / **tilted** / **defied** the coach. Those alignments aggregate into the Coach Alignment Leaderboard on `/directives.html`.
+10 fixed personas with traits (aggression / greed / caution / loyalty), backstories, and quirks drive action selection via `gpt-5.5`. Human coaches submit free-text directives (≤ 280 chars) that get injected into the LLM prompt as standing guidance. After each action, an alignment classifier (also LLM-based) self-rates whether the agent **followed** / **tilted** / **defied** the coach. Those alignments aggregate into the Coach Alignment Leaderboard on `/directives.html`.
 
 📂 `orchestrator/src/llm.ts` (action picker + persona prompt + alignment classifier), `orchestrator/src/personas.ts` (the 10 personas).
 
@@ -146,6 +147,8 @@ Earlier variants (a 25-minute in-room live show run at the SDF retreat in May 20
 ## ⚠️ Disclaimer
 
 Quarterly Ascension is an experimental demonstration that runs on **Stellar Testnet only**. DLBR is a testnet asset with no monetary value, and nothing in the game involves real funds, prizes, or rewards of real value. The software is provided "as is", without warranty of any kind; see the LICENSE and NOTICE files. It has not been audited and is not intended for mainnet or production use.
+
+The hosted game at [quarterlyascension.stellar.buzz](https://quarterlyascension.stellar.buzz/) is operated by the Stellar Development Foundation under its [game terms](https://quarterlyascension.stellar.buzz/terms) and [privacy notice](https://quarterlyascension.stellar.buzz/privacy).
 
 ---
 

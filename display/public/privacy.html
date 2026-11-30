@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quarterly Ascension · Privacy Notice</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root { --navy: #1c3a64; --bg: #0e1a2b; --gold: #f1c40f; --text: #1c3a64; --text-muted: #7a8b99; }
+    html, body {
+      font-family: Calibri, "Segoe UI", Arial, sans-serif;
+      color: var(--text);
+      background: var(--bg);
+      min-height: 100vh;
+    }
+    .header {
+      background: var(--navy);
+      color: #fff;
+      padding: 18px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 4px solid var(--gold);
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+    .header .title { font-size: 28px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
+    .header .nav-links a {
+      color: rgba(255,255,255,0.85);
+      margin-left: 14px;
+      text-decoration: none;
+      font-size: 13px;
+      letter-spacing: 0.4px;
+    }
+    .header .nav-links a:hover { color: #ffffff; text-decoration: underline; }
+    .header .nav-links a:first-child { margin-left: 0; }
+    .doc {
+      max-width: 720px;
+      margin: 36px auto 0;
+      padding: 32px 36px;
+      background: #ffffff;
+      border-top: 3px solid var(--navy);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.25);
+    }
+    .doc h1 { font-size: 24px; margin-bottom: 18px; }
+    .doc p { font-size: 16px; line-height: 1.6; margin-bottom: 14px; }
+    .doc a { color: #2471a3; }
+    .doc .see-also { margin-top: 26px; padding-top: 14px; border-top: 1px solid #c8d6e5; font-size: 14px; color: var(--text-muted); }
+    @media (max-width: 600px) {
+      .header { padding: 14px 16px; }
+      .header .title { font-size: 20px; }
+      .doc { margin: 16px 16px 0; padding: 22px 18px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="title">Privacy Notice</div>
+    <div class="nav-links">
+      <a href="/">📊 Dashboard</a>
+      <a href="/intro.html">🧑‍💼 Be a Life Coach</a>
+      <a href="/handbook.html">📖 Handbook</a>
+      <a href="/directives.html">🎙 Life Coaching</a>
+    </div>
+  </div>
+  <main class="doc">
+    <h1>Quarterly Ascension privacy notice</h1>
+    <p>SDF handles game information under its <a href="https://stellar.org/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a>. When you claim a manager, SDF collects your name and a password. Passwords are stored only as one-way hashes. Your name and directives may be shown publicly on the game site and may be judged in the coach awards.</p>
+    <p>Your directives and related game information are sent through Cloudflare AI Gateway to OpenAI so your manager can decide what to do. Do not include sensitive personal information in your directives.</p>
+    <p>About an hour after a game ends, the game deletes coach names, passwords, and directives.</p>
+    <p class="see-also">See also the <a href="/terms.html">Quarterly Ascension terms</a>.</p>
+  </main>
+  <footer style="padding:10px 24px;background:#1c3a64;text-align:center;border-top:1px solid #0d1f3a;margin-top:40px;color:#aab9c9;font-size:11px;letter-spacing:0.5px;">
+    Operated by the Stellar Development Foundation
+    &nbsp;·&nbsp;
+    <a href="/terms.html" style="color:#f1c40f;text-decoration:none;">Terms</a>
+    &nbsp;·&nbsp;
+    <a href="/privacy.html" style="color:#f1c40f;text-decoration:none;">Privacy</a>
+    &nbsp;·&nbsp;
+    <a href="https://github.com/briwylde08/quarterly-ascension" target="_blank" rel="noopener" style="color:#f1c40f;text-decoration:none;">GitHub</a>
+  </footer>
+</body>
+</html>
