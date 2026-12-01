@@ -1,11 +1,19 @@
 import "dotenv/config";
 import OpenAI from "openai";
 
+// Mirrors makeOpenAI() in orchestrator/src/llm.ts: no provider key means the
+// AI Gateway pays for the call (Unified Billing), and the gateway is always
+// told not to log the request.
+const unifiedBilling = !process.env.OPENAI_API_KEY;
 const openai = new OpenAI({
+  apiKey: process.env.OPENAI_API_KEY || "unified-billing",
   baseURL: process.env.OPENAI_BASE_URL,
-  defaultHeaders: process.env.CF_AIG_TOKEN
-    ? { "cf-aig-authorization": `Bearer ${process.env.CF_AIG_TOKEN}` }
-    : undefined,
+  defaultHeaders: {
+    "cf-aig-collect-log": "false",
+    "cf-aig-collect-log-payload": "false",
+    ...(process.env.CF_AIG_TOKEN ? { "cf-aig-authorization": `Bearer ${process.env.CF_AIG_TOKEN}` } : {}),
+    ...(unifiedBilling ? { Authorization: null } : {}),
+  },
 });
 
 const systemPrompt = `You are Chad Synergize, Director of Alignment at MegaCorp Inc.
@@ -26,7 +34,7 @@ const userPrompt = `CURRENT SITUATION (Tick 5):
 
 YOUR STATUS:
 - Prestige: 120 (Rank #3 of 10)
-- Budget: $245.00 DLBR
+- Budget: 245 DLBR
 - Status Effects: None
 - Allies: None
 
@@ -43,10 +51,10 @@ AVAILABLE ACTIONS:
 - work (free): Do actual work (+5 prestige)
 - rest (free): Rest and recover
 - schmooze [requires target]: Build relationship (may form alliance)
-- buy_coffee ($8): Buy coffee (+1 productivity, removes Tired)
-- file_complaint ($22) [requires target]: File HR complaint (target skips 1 action)
-- strategy_report ($35): Get consultant report (+25 prestige, gives Deliverable)
-- book_ceo_time ($50): Meet with CEO (+40 prestige if you have Deliverable)
+- buy_coffee (8 DLBR): Buy coffee (+1 productivity, removes Tired)
+- file_complaint (22 DLBR) [requires target]: File HR complaint (target skips 1 action)
+- strategy_report (35 DLBR): Get consultant report (+25 prestige, gives Deliverable)
+- book_ceo_time (50 DLBR): Meet with CEO (+40 prestige if you have Deliverable)
 
 INSTRUCTIONS:
 Choose ONE action based on your personality. Consider your traits, budget, and rivals.
