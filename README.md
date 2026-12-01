@@ -36,7 +36,7 @@ It's a corporate-absurdist satire with sabotage, alliances, and HR complaints. H
                                                               ▼
                                            ┌──────────────────────────────┐
                                            │  Stellar Testnet             │
-                                           │  💸 DLBR asset (Soroban SAC) │
+                                           │  🧪 DLBR asset (Soroban SAC) │
                                            │  Issuer + 17 persona/NPC     │
                                            │  accounts                    │
                                            └──────────────────────────────┘
@@ -106,7 +106,7 @@ Random events fire on cycle boundaries (every 5 ticks) — Surprise Demo Day, Vi
 - **5 managers act per tick**, picked from a stable randomized turn-order. Every 2 ticks (one roster pass, ~16 min), every manager has acted once. Cycle boundaries (every 5 ticks, ~40 min) trigger periodic mechanics.
 - **Fixed beats**:
   - 🎤 **Tick 1** — Q1 Kickoff (CEO speech + 10 per-agent reactions)
-  - 💰 **Every cycle boundary** (ticks 5, 10, 15, …) — Synergy Dividend (+10 DLBR/manager on-chain)
+  - 🎁 **Every cycle boundary** (ticks 5, 10, 15, …) — Synergy Dividend (+10 DLBR/manager on-chain)
   - 🏆 **Ticks 15 / 30 / 45** — Quarterly Bonuses (40 / 25 / 15 DLBR to top 3)
   - 📋 **Ticks 30-34** — Board Strategy Review (every prestige change doubled for 5 ticks)
   - 🏁 **Tick 60** — Game End, 60-min cleanup window, then auto-reset
