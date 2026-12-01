@@ -12,7 +12,7 @@
 //   - Bad Glassdoor Review (12%)        — every Problematic agent takes -10
 //   - Surprise Promotion (10%)          — random underdog gets +30
 //   - Surprise Demo Day (10%)           — every agent reacts per personality
-//   - Budget Cuts (12%)                  — on-chain USDC burn from 5 random agents
+//   - Budget Cuts (12%)                  — on-chain DLBR burn from 5 random agents
 //   - Viral LinkedIn Post (10%)          — single agent +15 / -5 lottery + cringe quote
 //   - Printer Achieves Sentience (6%)    — flavor with per-agent micro-effect
 
@@ -595,7 +595,7 @@ async function surpriseDemoDay(deps: EventDeps, tick: number): Promise<GameEvent
   return events;
 }
 
-// === Budget Cuts (on-chain USDC burn) ======================================
+// === Budget Cuts (on-chain DLBR burn) ======================================
 
 async function budgetCuts(deps: EventDeps, tick: number): Promise<GameEvent[]> {
   const agents = await deps.db.getAllAgents();

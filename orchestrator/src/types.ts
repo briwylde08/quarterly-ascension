@@ -186,7 +186,7 @@ export interface GameState {
   events: GameEvent[];
   ticker: TickerEntry[];
   totalTransactions: number;
-  totalUsdcMoved: number;
+  totalAmountMoved: number;
   averageSettlementTime: number;
 }
 
