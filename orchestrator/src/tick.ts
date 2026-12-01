@@ -79,7 +79,7 @@ const DOSSIER_FLAVORS = [
   "a meeting transcript where they say 'circle back' eleven times",
   "their Notion workspace, which has 84 untouched 'pre-reads'",
   "the time they live-tweeted an internal all-hands",
-  "a saved Slack message titled 'thoughts on Marketing' (it's just the eye-roll emoji)",
+  "a saved Slack message titled 'thoughts on the rebrand' (it's just the eye-roll emoji)",
   "an OKR doc they edited to rename 'committed' to 'aspirational' the day before review",
   "their auto-generated quarterly review (they never opened it)",
   "a one-on-one calendar invite with the CEO's EA labeled 'casual chat'",
@@ -771,7 +771,7 @@ async function executeAction(
         const success = Math.random() < 0.6;
         if (success) {
           const successFlavors = [
-            "Found unused Q3 budget the Marketing team forgot about. 30 DLBR quietly migrated to your cost center.",
+            "Found unused Q3 budget the Offsite Committee forgot about. 30 DLBR quietly migrated to your cost center.",
             "Surfaced a 30 DLBR line item in the IT budget labeled 'misc — DO NOT TOUCH.' You touched it.",
             "Discovered a leftover offsite-cancellation refund. 30 DLBR flowed your way before anyone noticed.",
             "Found a vendor invoice nobody owned. Re-coded it to your team. +30 DLBR.",
@@ -786,7 +786,7 @@ async function executeAction(
           }
         } else {
           const failFlavors = [
-            "Got caught poking around the Marketing budget. CFO sent a 'concerning' email. -10 prestige + Meeting Blocked 1 cycle.",
+            "Got caught poking around the Facilities budget. CFO sent a 'concerning' email. -10 prestige + Meeting Blocked 1 cycle.",
             "Tried to re-code an IT invoice to your team. IT noticed. -10 prestige + Meeting Blocked 1 cycle.",
             "Asked Finance one too many questions about 'discretionary spend.' Now you're flagged. -10 prestige + Meeting Blocked 1 cycle.",
             "Started a meeting series called 'Budget Optimization' that everyone immediately saw through. -10 prestige + Meeting Blocked 1 cycle.",
