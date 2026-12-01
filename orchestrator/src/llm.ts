@@ -90,7 +90,7 @@ const ALL_ACTIONS = [
   // === FREE (12) ===
   { type: "work", description: "Do actual work (+5 prestige, +2 DLBR base salary, free). Boring. The audience does not enjoy watching this.", cost: 0 },
   { type: "expense_report", description: "File an expense report (+40 DLBR reimbursed; 10% chance Finance flags it for -5 prestige). Safe income path — when budgets get tight, this is the cleanest refill.", cost: 0 },
-  { type: "find_budget", description: "Snoop for unused budget in another department (free). 60% chance: HR transfers 30 DLBR to you. 40% chance: get caught — lose 10 prestige + Meeting Blocked for 1 cycle. Risky budget grab; bigger upside than expense_report but real downside.", cost: 0 },
+  { type: "find_budget", description: "Snoop for unused budget in another department (free). 60% chance: HR transfers 30 DLBR to you. 40% chance: get caught — lose 10 prestige + Meeting Blocked for 1 cycle. Risky budget grab; bigger upside than expense_report but a genuine downside.", cost: 0 },
   { type: "shotgun_red_bull", description: "Shotgun a Red Bull in the breakroom (free). Removes Hit the Wall instantly. Mildly unprofessional but effective. The kitchen smells like sugar for an hour. The free way to recover.", cost: 0 },
   { type: "take_credit", description: "Attempt to claim credit for someone's work (40% base success: +30 prestige, 60% fail: -20 prestige — slightly EV-negative without setup). Auto-succeeds against a Documented target (Sabotage Plan setup). Bumped to 65% against Questionable Judgment (Spread Rumor setup). Pair with a setup action; raw is a bad bet.", cost: 0, requiresTarget: true },
 
@@ -110,7 +110,7 @@ const ALL_ACTIONS = [
   // === CHEAP PAID (5–10 DLBR) ===
   { type: "coffee_chat", description: "Casual coffee with target (5 DLBR; non-self). Both gain +3 prestige. No alliance proposed. Low-stakes networking.", cost: 5, requiresTarget: true },
   { type: "buy_coffee", description: "Buy coffee (removes Hit the Wall).", cost: 5 },
-  { type: "spread_rumor", description: "Spread a rumor about target (10 DLBR). Target loses 5 prestige and gets QUESTIONABLE JUDGMENT public tag for 2 cycles. Cheap social warfare with real teeth.", cost: 10, requiresTarget: true },
+  { type: "spread_rumor", description: "Spread a rumor about target (10 DLBR). Target loses 5 prestige and gets QUESTIONABLE JUDGMENT public tag for 2 cycles. Cheap social warfare with teeth.", cost: 10, requiresTarget: true },
   { type: "move_meeting_early", description: "Move target's meeting to 7:30am (10 DLBR). Target -5 prestige + Hit the Wall (-3/cycle for 3 cycles = -9 total damage, plus they'll need to spend a turn on Shotgun a Red Bull or 5 DLBR on Buy Coffee — that's stolen value on top of the prestige hit). Underrated cheap attack.", cost: 10, requiresTarget: true },
 
   // === MID PAID (20–25 DLBR) ===
@@ -378,7 +378,7 @@ function buildContextPrompt(ctx: DecisionContext): string {
 
   const directiveSection = directive
     ? `\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-LIFE-COACH DIRECTIVE (from your real-world life-coach; live, may update tick-to-tick):
+LIFE-COACH DIRECTIVE (from your human life-coach; live, may update tick-to-tick):
 
   "${directive.replace(/"/g, '\\"')}"
 

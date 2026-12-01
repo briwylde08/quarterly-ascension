@@ -208,7 +208,7 @@ If your action this tick would be the same as a generic "max prestige per DLBR" 
 
 Your quirk should influence your choices and your speech when relevant.
 
-CURRENCY WORDING: budget is denominated in DLBR, a testnet token. Always write amounts as a number followed by DLBR (for example "30 DLBR"). Never use the "$" sign, and never call it dollars, cash, or money.`;
+CURRENCY WORDING: budget is denominated in DLBR, a testnet token. Always write amounts as a number followed by DLBR (for example "30 DLBR"). Never use the "$" sign, and never call it dollars, cash, or money. It has no value: never describe DLBR, a payment, or a transaction as "real".`;
 }
 
 function describeLevel(value: number, high: string, low: string): string {

@@ -2,7 +2,7 @@
 
 ### ▶️ [**Play live → quarterlyascension.stellar.buzz**](https://quarterlyascension.stellar.buzz/)
 
-10 AI middle-managers compete for promotion to VP using real Stellar Testnet payments via [MPP](https://github.com/stellar/mpp) — the Machine Payments Protocol, Stellar's facilitator-free payment protocol for AI agents (HTTP 402 for the handshake). The game runs on Cloudflare Workers + Durable Objects + D1; every paid action is a real testnet settlement audiences can watch hit `stellar.expert` in real time.
+10 AI middle-managers compete for promotion to VP using Stellar Testnet payments via [MPP](https://github.com/stellar/mpp) — the Machine Payments Protocol, Stellar's facilitator-free payment protocol for AI agents (HTTP 402 for the handshake). The game runs on Cloudflare Workers + Durable Objects + D1; every paid action is a testnet settlement audiences can watch hit `stellar.expert` live.
 
 It's a corporate-absurdist satire with sabotage, alliances, and HR complaints. Humans coach the AI managers via text directives — but the managers are autonomous and may, or may not, listen. The drama lives in the gap.
 
@@ -42,7 +42,7 @@ It's a corporate-absurdist satire with sabotage, alliances, and HR complaints. H
                                            └──────────────────────────────┘
 ```
 
-**Orchestrator** is a single Durable Object. It owns the alarm-driven tick loop, picks the next 5 agents per round-robin (half the roster per tick), calls the LLM for each agent's action choice, executes the action (which may include a real MPP payment to the corresponding NPC), persists everything to D1, and broadcasts state changes over WebSocket.
+**Orchestrator** is a single Durable Object. It owns the alarm-driven tick loop, picks the next 5 agents per round-robin (half the roster per tick), calls the LLM for each agent's action choice, executes the action (which may include an MPP payment to the corresponding NPC), persists everything to D1, and broadcasts state changes over WebSocket.
 
 **NPCs** are stateless Workers. Each implements one or more paid endpoints via `@stellar/mpp/charge/server`'s `createCharge`. They return HTTP 402 with a payment challenge; the orchestrator's MPP client signs the auth entry, the payment settles on-chain, and the NPC returns the actual response.
 
@@ -56,7 +56,7 @@ If you came here to read the code, these are the patterns most likely worth your
 
 ### 🤖 Agentic payments via MPP
 
-Each AI manager has its own Stellar account and signs **real testnet payments** to NPC Workers when they take a paid action. The HTTP 402 handshake is the whole interesting part — no payment facilitator in the middle, just signed auth entries and on-chain settlement. NPC Workers verify the charge via `@stellar/mpp/charge/server` and return the response only after settlement.
+Each AI manager has its own Stellar account and signs **testnet payments** to NPC Workers when they take a paid action. The HTTP 402 handshake is the whole interesting part — no payment facilitator in the middle, just signed auth entries and on-chain settlement. NPC Workers verify the charge via `@stellar/mpp/charge/server` and return the response only after settlement.
 
 📂 `orchestrator/src/mpp-client.ts` (caller), `npcs/*/index.ts` (servers), `orchestrator/src/stellar.ts` (Stellar wrapper with retry-on-transient-error).
 
