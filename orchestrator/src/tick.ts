@@ -109,7 +109,7 @@ const CEO_MEETING_TOPICS_DELIVERABLE = [
   "previewed Q2 plans and the CEO interrupted to ask 'wait, but what about Q1's?'",
   "delivered a market-trend update and the CEO said 'great, we should do that'",
   "showed the consultant deliverable. CEO actually read past slide 3.",
-  "demo'd a roadmap with three real arrows. CEO took a photo of the screen.",
+  "demo'd a roadmap with three actual arrows. CEO took a photo of the screen.",
 ];
 const CEO_MEETING_TOPICS_EMPTY = [
   "had nothing to present and tried to wing it. Pre-prep was checking LinkedIn.",
@@ -889,7 +889,7 @@ async function executeAction(
           } else {
             const failFlavors = [
               "had receipts",
-              "had the original Figma history pulled up in real-time",
+              "had the original Figma history pulled up live",
               "casually @-mentioned themselves in the thread",
               "produced a Slack screenshot dated three months ago",
               "calmly forwarded the original commit to the CEO",
@@ -1575,7 +1575,7 @@ async function handleSchmooze(deps: TickDeps, agent: Agent, targetId: string): P
   // Cap at ALLIANCE_CAP partnerships per side. If either party is at
   // capacity, the proposal politely fizzles — funny corporate-speak.
   if ((me?.allies.length ?? 0) >= ALLIANCE_CAP) {
-    return `Tried to schmooze ${target.name} but you're already at ${ALLIANCE_CAP} cross-functional partnerships. Capacity is a real concern.`;
+    return `Tried to schmooze ${target.name} but you're already at ${ALLIANCE_CAP} cross-functional partnerships. Capacity is a genuine concern.`;
   }
   if (target.allies.length >= ALLIANCE_CAP) {
     return `${target.name} is already at ${ALLIANCE_CAP} partnerships and 'tried to circle back next quarter.' Politely deferred.`;

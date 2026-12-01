@@ -652,7 +652,7 @@ const LINKEDIN_QUOTES = [
   "I read 47 business books this year. Here's the one rule that beats them all.",
   "Got told 'no' in my 1:1 today. Best thing that's ever happened to me. #grateful",
   "My intern made a typo today. I let her keep her job. Here's why mercy is the new KPI.",
-  "Just closed our Series B. The real win? My therapist said I'm 'less reactive.'",
+  "Just closed our Series B. The bigger win? My therapist said I'm 'less reactive.'",
 ];
 
 async function viralLinkedIn(deps: EventDeps, tick: number): Promise<GameEvent[]> {
